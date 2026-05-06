@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DarkSight</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div id="loader">
+    <h1>DarkSight</h1>
+    <p>Initializing...</p>
+</div>
+
+<div id="main" style="display:none;">
+    <!-- your existing UI here -->
+</div>
+
+<script>
+setTimeout(() => {
+    document.getElementById("loader").style.display = "none";
+    document.getElementById("main").style.display = "block";
+}, 2500);
+</script>
+    <!-- ?? HEADER -->
+    <div class="header">
+        <h1>DarkSight</h1>
+    </div>
+    <a href="http://{{ request.host.split(':')[0] }}:5000" target="_blank">
+        <button class="nav-btn">Deepfake Analyzer</button>
+    </a>
+    <!-- CAMERA FEED -->
+    <div class="container">
+        <img src="{{ url_for('video') }}" class="video">
+        <p class="status">Live Surveillance Active</p>
+    </div>
+
+    <!-- ?? INTRUDER POPUP -->
+    <div id="alertBox" class="alert" style="display:none;">
+        ?? INTRUDER DETECTED ??
+    </div>
+
+    <script>
+        async function checkStatus() {
+            try {
+                let res = await fetch("/status");
+                let data = await res.json();
+
+                if (data.intruder) {
+                    let box = document.getElementById("alertBox");
+                    box.style.display = "block";
+
+                    setTimeout(() => {
+                        box.style.display = "none";
+                    }, 3000);
+                }
+            } catch(e) {}
+
+            setTimeout(checkStatus, 1500);
+        }
+
+        checkStatus();
+    </script>
+
+</body>
+</html>
